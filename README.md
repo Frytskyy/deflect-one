@@ -1,11 +1,9 @@
 # Deflect One
 
-**v0.78 - AuthSentinel: Multi-Protocol Authentication Intelligence + Enhanced ServerCard UX + First-Run Onboarding**
+**v0.80 (in progress) - SSH terminal, fleet security, Docker and transfer improvements**
 
 **Agentless DevOps command center for your entire Linux infrastructure - from one terminal.
 No agents. No cloud. No SaaS. Just SSH access - and Deflect One turns that into a complete operations platform: server monitoring, active attack detection, file management, deployments, and more. AI support is available as an optional add-on.**
-
-No agents to install on servers. No cloud. No SaaS. Just SSH access - and Deflect One turns that into a complete operations platform.
 
 From server health monitoring to active attack detection, from deployment orchestration to natural-language command execution via built-in AI - Deflect One combines DevOps observability, cybersecurity response, and LLM-powered decision support into a single, self-contained Python file.
 
@@ -31,7 +29,7 @@ CPU, RAM, disk, network I/O, Docker containers, MySQL/PostgreSQL/Redis - across 
 ---
 
 ### Active Attack Detection & Defense
-Live attack radar: malicious IPs, geo-location, timeline. Manages UFW/iptables rules. Defense mode executes bans, restarts, and rate limits autonomously within your policy.
+Live attack radar shows threat scores, activity and sources. Open a target dossier for per-host activity, usernames and related events, or inspect an attack timeline. The ban dialog previews the affected addresses and commands. Manages UFW/iptables rules; defense mode can execute actions within your policy.
 
 ![Firewall Manager](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-host-firewall-manager.png)
 ![Firewall Manager - Rules](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-host-firewall-manager2.png)
@@ -41,6 +39,8 @@ Live attack radar: malicious IPs, geo-location, timeline. Manages UFW/iptables r
 
 ### AuthSentinel - Multi-Protocol Authentication Intelligence
 **Unified surveillance across SSH, sudo, databases, mail, FTP, and web panels.** Live auth event stream with anomaly detection (brute force, credential stuffing, impossible travel, privilege escalation chains). Session activity forensics: SSH command history, live SQL queries, SMTP envelope inspection. Per-host auth health scoring. sshd hardening auditor with auto-fix. One-click P1 containment workflow: block IP → kill session → disable account → rotate credentials.
+
+Failures are grouped into bursts, while successful logins retain context such as earlier failures and new IPs or countries. The dashboard includes threat explanations, authentication statistics and activity heatmaps.
 
 ![AuthSentinel - Live Event Feed](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-auth-sentinel-events-list.png)
 ![AuthSentinel - Fleet Statistics](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-auth-sentinel-stats.png)
@@ -68,6 +68,8 @@ Full Linux user and group management over SSH — create, edit, lock accounts, m
 ### Package & System Management
 Full apt integration: view available updates, security patches, and install packages - across all hosts from one screen.
 
+Package upgrades can continue through SSH disconnects. Disk Doctor identifies reclaimable space and offers reviewed cleanup actions; the disk expansion wizard detects supported filesystem, partition and LVM growth opportunities.
+
 ![APT Update Manager](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-apt-upd-manager.png)
 ![APT Package Installer](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-apt-package-installer.png)
 
@@ -76,6 +78,44 @@ Full apt integration: view available updates, security patches, and install pack
 ### Docker & Services
 Manage containers, images, and systemd services without leaving the terminal.
 
+Docker Cockpit includes image update checks, network and storage telemetry, portable container backups and guarded migration between hosts. Services views show state history, filters, acknowledgements and confirmed bulk restarts.
+
+The New Container wizard ships with a versioned `docker_presets.json` catalog.
+It uses a bundled catalog offline, keeps the last validated online update, checks
+for updates every seven days, and can be refreshed manually with **↻ Catalog**.
+Set `DEFLECT_DOCKER_CATALOG_URL` to an HTTPS URL to use a private/team catalog.
+Presets never run automatically: Deflect validates the data and shows the fully
+quoted `docker run` command for approval first.
+
+Operators can save the current form as a private **My Templates** entry and
+delete their own templates without touching the curated catalog. Likely
+passwords, tokens, and API keys are replaced with `CHANGE_ME` before the local
+JSON is written.
+
+The Docker cockpit also links directly to Backup Jobs: `b` creates a portable
+container bundle (inspect manifest, committed image, named volumes and optional
+bind mounts), while `m` performs a guarded host-to-host copy/cutover. Migration
+preflights conflicts before downtime, streams image/volume data between existing
+SSH profiles, verifies the destination container, never deletes the source, and
+restarts it automatically if cutover fails. If the target may still be running
+and cannot be stopped, the source deliberately stays stopped to prevent
+split-brain. Compose-managed services are refused
+until whole-stack migration is available.
+
+The selected container dossier includes live RX/TX throughput, cumulative
+traffic totals, and separate rolling braille graphs derived from consecutive
+`docker stats` samples. No monitoring agent or `sudo` is required inside the
+container. Cycle the cockpit sort mode with `o` to rank containers by network
+throughput.
+
+Disk usage is an attached-data footprint rather than only Docker's writable
+layer: the cockpit measures and displays `RW + named volumes + bind mounts`,
+with mount scans cached for five minutes. A `≥` prefix means at least one mount
+could not be measured, so a partial result is never presented as an exact size.
+Shared mounts are counted once in the host summary.
+Shared image layers are intentionally excluded from per-container `DATA` and
+remain an engine/image metric rather than being charged to every container.
+
 ![Docker Manager](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-docker-mgr.png)
 ![Services Manager](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-services-manager.png)
 
@@ -83,6 +123,13 @@ Manage containers, images, and systemd services without leaving the terminal.
 
 ### File Manager
 Dual-panel SFTP/SSH file manager - browse, upload, download, edit, copy files between hosts. Midnight Commander style.
+
+Transfers run in a queue with pause, retry, resume, optional checksum verification, speed limits and free-space checks. Conflict handling and safeguards protect against copying or moving files onto themselves.
+
+---
+
+### Multi-Host SSH Terminal
+Open sessions in tabs and split panes, save layouts, search scrollback, and broadcast input to selected hosts. Risky commands and multiline pastes prompt for confirmation. The terminal also supports clipboard operations, encrypted snippets, a command composer, timestamps and session logging.
 
 ![File Manager](https://raw.githubusercontent.com/Frytskyy/deflect-one/main/screenshot-deflect-file-manager.png)
 
@@ -193,7 +240,7 @@ deflect           # real mode
 
 ```bash
 # Or run directly without installing
-pip install textual paramiko cryptography
+pip install textual paramiko cryptography pyyaml pyte
 python deflect.py --demo
 ```
 
@@ -238,7 +285,7 @@ python deflect.py --demo
 | `Ctrl+F` | File Manager | Dual-panel Local + SFTP (Midnight Commander style) - see below |
 | `Ctrl+G` | Git / Deploy | Repos status, pull, restart service, rollback |
 | `Ctrl+L` | Log Aggregation | Cross-host regex grep, 5 presets |
-| `Ctrl+M` | Email Security | DKIM · SPF · DMARC · DNSBL · Greylist · SMTP TLS · **[v0.81]** |
+| `Ctrl+M` | Email Security | DKIM · SPF · DMARC · DNSBL · Greylist · SMTP TLS |
 | `Ctrl+P` | Process Monitor | Cross-host top, kill PID, OOM events |
 | `Ctrl+R` | Network Recon | nmap/dig/whois/traceroute/curl, 11 presets |
 | `Ctrl+S` | Script Runner | Library, inline editor, SFTP deploy, cron scheduling · 🤖 AI Generate |
@@ -250,12 +297,12 @@ python deflect.py --demo
 | `Ctrl+O` | Edit Host | Security config, all settings, 🤖 AI instructions |
 | `Ctrl+Shift+D` | DNS Monitor | Service status, query logs, DNSSEC · DNSZoneEditor · **[v0.79]** |
 | `Ctrl+Shift+S` | SpamAssassin | Status, rules lint, Bayes DB, sa-update · **[v0.79]** |
-| `Ctrl+Shift+K` | DKIM Manager | Key list, generate, show public key, test · **[v0.81]** |
-| `Ctrl+Shift+B` | DNSBL Check | Spamhaus · SpamCop · SORBS · CBL · Barracuda · PSBL per host · **[v0.81]** |
+| `Ctrl+Shift+K` | DKIM Manager | Key list, generate, show public key, test |
+| `Ctrl+Shift+B` | DNSBL Check | Spamhaus · SpamCop · SORBS · CBL · Barracuda · PSBL per host |
 
 `Ctrl+M` tabs: `1` DKIM · `2` SPF · `3` DNSBL · `4` Greylist · `5` Relay · `6` SvcCtrl
 
-`Ctrl+U` keys: `Enter`/`r` run now · `t` toggle · `d` delete · `Esc` close · `Ctrl+F` File Manager · `K` FM with backup panel
+`Ctrl+U` keys: `Enter`/`F5` run now · `Ctrl+R`/`r` refresh · `t` toggle · `d` delete · `Esc` close · `Ctrl+F` File Manager · `K` FM with backup panel
 
 `Ctrl+Shift+D` sub-key: `z` DNS Zone Editor (BIND zones, records, `rndc reload`)
 
@@ -296,7 +343,7 @@ python deflect.py --demo
 `F2` rename · `F3` view · `F4` edit · `F5` copy · `F6` move · `F7` mkdir · `F8` delete  
 `s` create/edit symlink · `Ctrl+Z` attributes (chmod/chown/touch) · `^1`/`^2`/`^3` sort by name/size/date (again to reverse)  
 `Ctrl+D` favourite locations · `K` create backup job (left=src, right=dst)  
-Transfer queue: `P` pause/resume · `C` cancel · `Del` clear done
+Transfer queue: `J` jobs mode · `p` pause selected job · `c` cancel · `R` retry · `Del` remove row · `Enter` details · `Shift+P` pause/resume all · `[`/`]` speed limit · `Shift+R` resume interrupted jobs
 
 ### Server Card shortcuts (when a card is focused) - [v0.78]
 
@@ -306,11 +353,11 @@ Transfer queue: `P` pause/resume · `C` cancel · `Del` clear done
 
 ### Attack Radar (when focused)
 
-`↑`/`↓` select IP row · `Enter`/`b` ban selected IP · `a` 🤖 AI analysis of selected event **[v0.75]**
+`↑`/`↓` select IP row · `Enter` open target dossier · `b` ban selected IP · `l` attack log · `a` 🤖 AI analysis
 
 ### Services Panel (when focused)
 
-`↑`/`↓` select service row · `r` restart selected service
+`↑`/`↓` select service row · `Enter`/`z` open Services window · `/` filter · `a` acknowledge · `r` restart selected service
 
 ### Top Menu & Layout (v0.79)
 
@@ -335,7 +382,7 @@ Fedora · CentOS · Arch · Alpine - works via SSH, not all features tested yet
 
 ## Tech Stack
 
-- **Python 3.10+** · **Textual 8.x** (TUI) · **asyncio** · **paramiko** (SSH)
+- **Python 3.10+** · **Textual 8.x** (TUI) · **asyncio** · **paramiko** (SSH) · **pyte** (terminal)
 - **cryptography** - Fernet + PBKDF2 for HardwareVault
 - **AI backends:** `anthropic` · `openai` · `google-generativeai` · `mistralai` *(all optional, experimental)*
 
