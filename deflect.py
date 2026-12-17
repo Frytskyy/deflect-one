@@ -1908,7 +1908,7 @@ v0.79 - released on 5/30/2026
     are absent (containers, minimal images, RHEL setups).
   · Apache inventory detection now also checks the `httpd` binary (RHEL/CentOS name).
 
-v0.80 (current version, in progress...) <start current version changelog marker, keep "in progress...", on new version move it to next current version>
+v0.80 (current version) <start current version changelog marker, keep "in progress...", on new version move it to next current version>
 
   ── SSH SHELL (F2) - real terminal, tabs, split panes, broadcast ─────────────
 
