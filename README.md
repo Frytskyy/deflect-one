@@ -1,6 +1,6 @@
 # Deflect One
 
-**v0.80 (in progress) - SSH terminal, fleet security, Docker and transfer improvements**
+**v0.80 - SSH terminal, fleet security, Docker and transfer improvements**
 
 **Agentless DevOps command center for your entire Linux infrastructure - from one terminal.
 No agents. No cloud. No SaaS. Just SSH access - and Deflect One turns that into a complete operations platform: server monitoring, active attack detection, file management, deployments, and more. AI support is available as an optional add-on.**
